@@ -76,7 +76,13 @@ val_dataloader = dict(
     persistent_workers=True,
     drop_last=False,
     sampler=dict(type='DefaultSampler', shuffle=False),
-    dataset=dict(**valid_dataset, pipeline=evaluation_pipeline(0)),
+    dataset=dict(
+        type='ConcatDataset',
+        datasets=[
+            dict(**valid_dataset, pipeline=evaluation_pipeline(tile_index))
+            for tile_index in range(4)
+        ],
+    ),
 )
 test_dataset = dict(
     **dataset_defaults,
@@ -88,7 +94,6 @@ test_dataset = dict(
 test_dataloader = dict(
     val_dataloader,
     dataset=dict(
-        type='ConcatDataset',
         datasets=[
             dict(**test_dataset, pipeline=evaluation_pipeline(tile_index))
             for tile_index in range(4)
